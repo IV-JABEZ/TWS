@@ -1,0 +1,116 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Inter:wght@300;400;600&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Inter;
+}
+
+body{
+    background:#0a0f2c;
+    color:white;
+    overflow-x:hidden;
+}
+
+/* GRID BACKGROUND */
+body::before{
+    content:"";
+    position:fixed;
+    width:200%;
+    height:200%;
+    background:
+        linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size:50px 50px;
+    animation: move 20s linear infinite;
+    z-index:-1;
+}
+
+@keyframes move{
+    0%{transform:translate(0,0);}
+    100%{transform:translate(-50px,-50px);}
+}
+
+/* SIDEBAR (SHARED STYLE) */
+.sidebar{
+    position:fixed;
+    top:0;
+    left:0;
+    width:240px;
+    height:100vh;
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(12px);
+    border-right:1px solid rgba(0,229,255,0.2);
+    padding:25px;
+}
+
+.sidebar h2{
+    font-family:Orbitron;
+    color:#00e5ff;
+    margin-bottom:25px;
+}
+
+.sidebar a{
+    display:block;
+    padding:12px;
+    margin-bottom:10px;
+    background:rgba(255,255,255,0.05);
+    color:white;
+    text-decoration:none;
+    border-radius:8px;
+    transition:0.3s;
+}
+
+.sidebar a:hover{
+    background:#00e5ff;
+    color:black;
+}
+
+/* MAIN AREA */
+.main{
+    margin-left:260px;
+    padding:40px;
+}
+
+/* CARDS */
+.card{
+    background:rgba(255,255,255,0.08);
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 0 15px rgba(0,229,255,0.15);
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:rgba(255,255,255,0.08);
+    border-radius:10px;
+    overflow:hidden;
+}
+
+th{
+    background:#00e5ff;
+    color:black;
+    padding:12px;
+}
+
+td{
+    padding:12px;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+/* BUTTON */
+button{
+    background:#00e5ff;
+    border:none;
+    padding:10px;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#00bcd4;
+}

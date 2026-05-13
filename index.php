@@ -2,6 +2,9 @@
 session_start();
 include "includes/db.php";
 
+        
+
+
 if (isset($_POST['login'])) {
 
     $email = mysqli_real_escape_string($conn, $_POST['email']);
@@ -156,7 +159,18 @@ body::before{
 }
 
 /* INPUTS */
-input, select{
+input{
+    width:100%;
+    padding:14px;
+    margin:12px 0;
+    border:none;
+    border-radius:8px;
+    outline:none;
+    background:rgba(255,255,255,0.1);
+    color:white;
+    font-size:16px;
+}
+select{
     width:100%;
     padding:14px;
     margin:12px 0;
@@ -167,6 +181,7 @@ input, select{
     color:black;
     font-size:16px;
 }
+
 
 input::placeholder {
     color: #aaa;
@@ -315,20 +330,23 @@ a:hover {
     <div class="modal-content">
         <span class="close" onclick="closeModal()">&times;</span>
         <h2 style="font-family:'Orbitron', sans-serif; text-align:center; margin-bottom:20px;">Create Account</h2>
-        <form method="POST" action="register.php">
+        <form autocomplete="off" method="POST" action="register.php">
             <input type="text" name="full_name" placeholder="Full Name" required>
             <input type="email" name="email" placeholder="Email" required>
             <input type="password" name="password" placeholder="Password" required>
+
             <select name="role" required>
                 <option value="">Select Role</option>
                 <option value="manager">Manager</option>
                 <option value="employee">Employee</option>
             </select>
-            <input type="text" name="specialization" placeholder="Specialization (Optional)">
+            <input type="text" name="specialization" placeholder="Specialization (for employees)">
+
             <button type="submit" name="register">Register</button>
         </form>
     </div>
 </div>
+            
 
 <script>
 function openModal() {

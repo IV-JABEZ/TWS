@@ -2,48 +2,60 @@
 session_start();
 include "../includes/db.php";
 
-if ($_SESSION['role'] != 'manager') {
+if (!isset($_SESSION['role']) || $_SESSION['role'] != 'manager') {
     header("Location: ../index.php");
     exit();
 }
 
 $users = $conn->query("SELECT * FROM users WHERE role='employee'");
 
-if(isset($_POST['assign'])){
+if (isset($_POST['assign'])) {
 
-    $title = $_POST['title'];
-    $description = $_POST['description'];
-    $assigned_to = $_POST['assigned_to'];
-    $due = $_POST['due'];
+    $title = mysqli_real_escape_string($conn, $_POST['title']);
+    $description = mysqli_real_escape_string($conn, $_POST['description']);
+    $assigned_to = mysqli_real_escape_string($conn, $_POST['assigned_to']);
+    $due = mysqli_real_escape_string($conn, $_POST['due']);
+    $priority = mysqli_real_escape_string($conn, $_POST['priority']);
 
     $fileName = "";
 
-    if(!empty($_FILES['file']['name'])){
-        $fileName = time()."_".$_FILES['file']['name'];
-        move_uploaded_file($_FILES['file']['tmp_name'], "../uploads/".$fileName);
+    /* FILE UPLOAD */
+    if (!empty($_FILES['file']['name'])) {
+        $fileName = time() . "_" . basename($_FILES['file']['name']);
+        move_uploaded_file($_FILES['file']['tmp_name'], "../uploads/" . $fileName);
     }
 
-  $assigned_by = $_SESSION['user_id'];
+    $assigned_by = $_SESSION['user_id'];
 
-$conn->query("
-    INSERT INTO tasks (
-        task_title,
-        task_description,
-        assigned_to,
-        assigned_by,
-        due_date,
-        task_file
-    )
-    VALUES (
-        '$title',
-        '$description',
-        '$assigned_to',
-        '$assigned_by',
-        '$due',
-        '$fileName'
-    )
-");
-    echo "<script>alert('Task Assigned Successfully!');</script>";
+    $sql = "
+        INSERT INTO tasks (
+            task_title,
+            task_description,
+            assigned_to,
+            assigned_by,
+            due_date,
+            task_file,
+            priority
+        )
+        VALUES (
+            '$title',
+            '$description',
+            '$assigned_to',
+            '$assigned_by',
+            '$due',
+            '$fileName',
+            '$priority'
+        )
+    ";
+
+    if ($conn->query($sql)) {
+        echo "<script>
+            alert('Task Assigned Successfully!');
+            window.location.href='assign_task.php';
+        </script>";
+    } else {
+        echo "Error: " . $conn->error;
+    }
 }
 ?>
 
@@ -64,14 +76,14 @@ $conn->query("
     min-height:80vh;
 }
 
-/* FORM WRAPPER CENTER */
+/* FORM WRAPPER */
 .form-wrapper{
     max-width:700px;
     width:100%;
     margin:auto;
 }
 
-/* GRID SYSTEM */
+/* GRID */
 .form-grid{
     display:grid;
     grid-template-columns:1fr 1fr;
@@ -86,13 +98,23 @@ $conn->query("
 /* LABEL */
 label{
     display:block;
-    margin:25px 0;
+    margin-bottom:8px;
     color:#aaa;
     font-size:13px;
 }
 
-/* INPUT STYLE OVERRIDE (cleaner spacing) */
-input, select, textarea{
+/* INPUTS */
+input,  textarea{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid rgba(0,229,255,0.2);
+    background:rgba(255,255,255,0.08);
+    color:white;
+    outline:none;
+    font-size:14px;
+}
+select{
     width:100%;
     padding:12px;
     border-radius:10px;
@@ -103,7 +125,7 @@ input, select, textarea{
     font-size:14px;
 }
 
-/* INPUT FOCUS */
+/* FOCUS */
 input:focus, select:focus, textarea:focus{
     border:1px solid #00e5ff;
     box-shadow:0 0 10px rgba(0,229,255,0.3);
@@ -131,7 +153,6 @@ button:hover{
     background:#00bcd4;
 }
 
-/* SECTION TITLE */
 .section-title{
     font-family:'Orbitron';
     color:#00e5ff;
@@ -139,7 +160,6 @@ button:hover{
 }
 
 </style>
-
 </head>
 
 <body>
@@ -148,27 +168,28 @@ button:hover{
 
 <div class="content">
 
-    
     <div class="card form-wrapper">
+
+        <h2 class="section-title">Assign Task</h2>
 
         <form method="POST" enctype="multipart/form-data">
 
             <div class="form-grid">
 
-                <!-- TITLE -->
+                <!-- TASK TITLE -->
                 <div class="full">
                     <label>Task Title</label>
                     <input type="text" name="title" placeholder="Enter task title" required>
                 </div>
 
-                <!-- ASSIGN -->
+                <!-- ASSIGN TO -->
                 <div>
                     <label>Assign To</label>
                     <select name="assigned_to" required>
                         <option value="">Select Employee</option>
-                        <?php while($u = $users->fetch_assoc()){ ?>
+                        <?php while($u = $users->fetch_assoc()) { ?>
                             <option value="<?= $u['user_id'] ?>">
-                                <?= $u['full_name'] ?>
+                                <?= htmlspecialchars($u['full_name']) ?>
                             </option>
                         <?php } ?>
                     </select>
@@ -180,22 +201,32 @@ button:hover{
                     <input type="date" name="due" required>
                 </div>
 
+                <!-- PRIORITY -->
+                <div>
+                    <label>Priority</label>
+                    <select name="priority" required>
+                        <option value="normal">Normal</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+
                 <!-- DESCRIPTION -->
                 <div class="full">
                     <label>Task Description</label>
-                    <textarea name="description" placeholder="Write task details..."></textarea>
+                    <textarea name="description" placeholder="Write task details..." required></textarea>
                 </div>
 
                 <!-- FILE -->
                 <div class="full">
-                    <label>Attachment (Image / File)</label>
+                    <label>Attachment (Image/File)</label>
                     <input type="file" name="file">
                 </div>
 
                 <!-- BUTTON -->
                 <div class="full">
                     <button type="submit" name="assign">
-                         Assign Task
+                        Assign Task
                     </button>
                 </div>
 

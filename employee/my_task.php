@@ -141,7 +141,7 @@ th{
     color:white;
 }
 
-input, select, textarea{
+input,  textarea{
     width:100%;
     padding:10px;
     margin-top:10px;
@@ -151,7 +151,15 @@ input, select, textarea{
     color:white;
     outline:none;
 }
-
+select{width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    background:rgba(255,255,255,0.1);
+    color:black;
+    outline:none;
+}
 .close{
     float:right;
     cursor:pointer;
@@ -282,7 +290,7 @@ if($row['priority']=='normal'){
     <option value="completed">Completed</option>
 </select>
 
-<label>Description</label>
+<label>Message</label>
 <textarea name="description" required></textarea>
 
 <label>Upload File</label>

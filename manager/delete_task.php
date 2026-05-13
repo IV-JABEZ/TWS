@@ -2,11 +2,13 @@
 session_start();
 include "../includes/db.php";
 
-if(isset($_GET['id'])){
-$id = $_GET['id'];
 
-$conn->query("DELETE FROM tasks WHERE task_id='$id'");
+    $id = (int)$_POST['task_id']; // cast to integer for safety
 
-header("Location: manager_dashboard.php");
-}
+    // Prepare the statement
+    $conn->query("DELETE FROM tasks WHERE task_id = $id");
+    
+
+    header("Location: manager_dashboard.php");
+    exit();
 ?>
